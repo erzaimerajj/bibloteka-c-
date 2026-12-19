@@ -55,11 +55,204 @@ public:
 
 class Anetari {
 
+private:
+    int id;
+    string emri;
+    int huazuar[MAX_HUAZIME];
+    int nrHuazuar;
+
+public:
+    Anetari() {
+        id = 0;
+        emri = "";
+        nrHuazuar = 0;
+    }
+
+    Anetari(int i, string e) {
+        id = i;
+        emri = e;
+        nrHuazuar = 0;
+    }
+
+    int getId() { return id; }
+    string getEmri() { return emri; }
+    int getNrHuazuar() { return nrHuazuar; }
+
+    // Kthen ISBN-ne e librit te huazuar
+    int getHuazuar(int i) {
+        if (i >= 0 && i < nrHuazuar) {
+            return huazuar[i];
+        }
+        return -1;
+    }
+
+    // Shton nje liber t'huazum
+    bool shtoHuazim(int isbn) {
+        if (nrHuazuar >= MAX_HUAZIME) {
+            return false;
+        }
+        huazuar[nrHuazuar] = isbn;
+        nrHuazuar++;
+        return true;
+    }
+
+    // heqja e librit nga librat e huazum
+    bool hiqHuazim(int isbn) {
+        for (int i = 0; i < nrHuazuar; i++) {
+            if (huazuar[i] == isbn) {
+                // Zhvendosim elementet pas tij nga nje pozite majtas
+                for (int j = i; j < nrHuazuar - 1; j++) {
+                    huazuar[j] = huazuar[j + 1];
+                }
+                nrHuazuar--;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Shfaqja e t'dhenave te anetarit
+    void shfaq() {
+        cout << "ID: " << id << " | " << emri
+             << " | Libra te huazuar: " << nrHuazuar << endl;
+    }
 };
 
 
 // menaxhon librat, anetaret dhe huazimet
 class Biblioteka {
+
+private:
+    Libri libra[MAX_LIBRA];
+    int nrLibrave;
+    Anetari anetaret[MAX_ANETARE];
+    int nrAnetareve;
+    int huazimet[MAX_ANETARE][MAX_LIBRA];
+
+    int gjejLibrin(int isbn) {
+        for (int i = 0; i < nrLibrave; i++) {
+            if (libra[i].getIsbn() == isbn) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    int gjejAnetarin(int id) {
+        for (int i = 0; i < nrAnetareve; i++) {
+            if (anetaret[i].getId() == id) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+public:
+    Biblioteka() {
+        nrLibrave = 0;
+        nrAnetareve = 0;
+        for (int i = 0; i < MAX_ANETARE; i++) {
+            for (int j = 0; j < MAX_LIBRA; j++) {
+                huazimet[i][j] = 0;
+            }
+        }
+    }
+
+    // shtimi i nje libri te ri
+    bool shtoLibr(Libri l) {
+        if (nrLibrave >= MAX_LIBRA || gjejLibrin(l.getIsbn()) != -1) {
+            return false;
+        }
+        libra[nrLibrave] = l;
+        nrLibrave++;
+        return true;
+    }
+
+    // regjistrimi i nje anetari te ri
+    bool shtoAnetar(Anetari a) {
+        if (nrAnetareve >= MAX_ANETARE || gjejAnetarin(a.getId()) != -1) {
+            return false;
+        }
+        anetaret[nrAnetareve] = a;
+        nrAnetareve++;
+        return true;
+    }
+
+    // Shfaq t'gjithe librave
+    void shfaqLibrat() {
+        if (nrLibrave == 0) {
+            cout << "Nuk ka libra." << endl;
+            return;
+        }
+        for (int i = 0; i < nrLibrave; i++) {
+            libra[i].shfaq();
+        }
+    }
+
+    // search i librit
+    void kerkoLibr(string tekst) {
+        bool gjetur = false;
+        for (int i = 0; i < nrLibrave; i++) {
+            if (libra[i].getTitulli().find(tekst) != string::npos ||
+                libra[i].getAutori().find(tekst) != string::npos) {
+                libra[i].shfaq();
+                gjetur = true;
+            }
+        }
+        if (!gjetur) {
+            cout << "Asnje rezultat." << endl;
+        }
+    }
+
+    // huazimi i librit
+    bool huazoLibr(int idAnetari, int isbn) {
+        int a = gjejAnetarin(idAnetari);
+        int l = gjejLibrin(isbn);
+        if (a == -1 || l == -1) return false;
+        if (libra[l].getKopjet() == 0) return false;
+        if (!anetaret[a].shtoHuazim(isbn)) return false;
+
+        libra[l].setKopjet(libra[l].getKopjet() - 1);
+        huazimet[a][l]++;
+        return true;
+    }
+
+    // kthimi i librit
+    bool ktheLibr(int idAnetari, int isbn) {
+        int a = gjejAnetarin(idAnetari);
+        int l = gjejLibrin(isbn);
+        if (a == -1 || l == -1) return false;
+        if (!anetaret[a].hiqHuazim(isbn)) return false; //jo libri i huazum
+
+        libra[l].setKopjet(libra[l].getKopjet() + 1);
+        return true;
+    }
+
+    // huazimet aktuale
+    void shfaqHuazimet(int idAnetari) {
+        int a = gjejAnetarin(idAnetari);
+        if (a == -1) {
+            cout << "Anetari nuk u gjet." << endl;
+            return;
+        }
+        if (anetaret[a].getNrHuazuar() == 0) {
+            cout << "Ky anetar nuk ka libra te huazuar." << endl;
+            return;
+        }
+        for (int i = 0; i < anetaret[a].getNrHuazuar(); i++) {
+            int l = gjejLibrin(anetaret[a].getHuazuar(i));
+            if (l != -1) {
+                libra[l].shfaq();
+            }
+        }
+    }
+
+    // statistikat e biblotekes
+    int getNrLibrave() { return nrLibrave; }
+    int getNrAnetareve() { return nrAnetareve; }
+    string getTitulliLibrit(int i) { return libra[i].getTitulli(); }
+    string getEmriAnetarit(int i) { return anetaret[i].getEmri(); }
+    int getHuazimi(int anetari, int libri) { return huazimet[anetari][libri]; }
 
 };
 
