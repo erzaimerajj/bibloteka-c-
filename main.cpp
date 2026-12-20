@@ -258,18 +258,64 @@ public:
 
 // Shfaq matricen e huazimeve
 void shfaqMatricen(Biblioteka &b) { // "&b" sa mos me kriju kopje tkrejt biblotekes per libra kshtu eshte si referenc ose kursim memorie
-
+    if (b.getNrLibrave() == 0 || b.getNrAnetareve() == 0) {
+        cout << "Nuk ka te dhena." << endl;
+        return;
+    }
+    cout << "Matrica e huazimeve (rreshti = anetari, kolona = libri):" << endl;
+    for (int i = 0; i < b.getNrAnetareve(); i++) {
+        cout << b.getEmriAnetarit(i) << ":\t";
+        for (int j = 0; j < b.getNrLibrave(); j++) {
+            cout << b.getHuazimi(i, j) << " ";
+        }
+        cout << endl;
+    }
 }
 
 // Gjen librin me te huazuar
 void librIMeIHuazuar(Biblioteka &b) {
-   
+    int maksimumi = 0;
+    int indeksi = -1;
+    for (int j = 0; j < b.getNrLibrave(); j++) {
+        int shuma = 0;
+        for (int i = 0; i < b.getNrAnetareve(); i++) {
+            shuma = shuma + b.getHuazimi(i, j);
+        }
+        if (shuma > maksimumi) {
+            maksimumi = shuma;
+            indeksi = j;
+        }
+    }
+    if (indeksi == -1) {
+        cout << "Asnje liber nuk eshte huazuar ende." << endl;
+    } else {
+        cout << "Libri me i huazuar: " << b.getTitulliLibrit(indeksi)
+             << " (" << maksimumi << " here)" << endl;
+    }
 }
 
 // Gjen anetarin me aktiv
 void anetariMeAktiv(Biblioteka &b) {
-   
+    int maksimumi = 0;
+    int indeksi = -1;
+    for (int i = 0; i < b.getNrAnetareve(); i++) {
+        int shuma = 0;
+        for (int j = 0; j < b.getNrLibrave(); j++) {
+            shuma = shuma + b.getHuazimi(i, j);
+        }
+        if (shuma > maksimumi) {
+            maksimumi = shuma;
+            indeksi = i;
+        }
+    }
+    if (indeksi == -1) {
+        cout << "Asnje anetar nuk ka huazuar ende." << endl;
+    } else {
+        cout << "Anetari me aktiv: " << b.getEmriAnetarit(indeksi)
+             << " (" << maksimumi << " huazime)" << endl;
+    }
 }
+
 
 // Shfaq menynë kryesore
 void shfaqMenune() {
