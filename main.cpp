@@ -332,7 +332,132 @@ void shfaqMenune() {
     cout << "Zgjedhja: ";
 }
 
-// menyja ekzekutohet deri sa perdorusi zgjedh "0"
+// Shfaq menune kryesore
+void shfaqMenune() {
+    cout << "\n===== BIBLIOTEKA =====" << endl;
+    cout << "1. Shto liber" << endl;
+    cout << "2. Shfaq te gjithe librat" << endl;
+    cout << "3. Kerko liber (titull / autor)" << endl;
+    cout << "4. Regjistro anetar" << endl;
+    cout << "5. Huazo liber" << endl;
+    cout << "6. Kthe liber" << endl;
+    cout << "7. Shfaq librat e huazuar nga nje anetar" << endl;
+    cout << "8. Statistika" << endl;
+    cout << "0. Dil" << endl;
+    cout << "Zgjedhja: ";
+}
+
+// Funksioni main me do-while
 int main() {
-    
+    Biblioteka b;
+    int zgjedhja;
+
+    do {
+        shfaqMenune();
+
+        cin >> zgjedhja;
+        cin.ignore(1000, '\n');
+
+        if (zgjedhja == 1) {
+            string titulli, autori;
+            int isbn, kopjet;
+
+            cout << "Titulli: ";
+            getline(cin, titulli);
+
+            cout << "Autori: ";
+            getline(cin, autori);
+
+            cout << "ISBN: ";
+            cin >> isbn;
+
+            cout << "Kopje: ";
+            cin >> kopjet;
+
+            if (b.shtoLibr(Libri(titulli, autori, isbn, kopjet))) {
+                cout << "Libri u shtua." << endl;
+            } else {
+                cout << "Gabim: ISBN ekziston ose biblioteka eshte plot." << endl;
+            }
+        }
+        else if (zgjedhja == 2) {
+            b.shfaqLibrat();
+        }
+        else if (zgjedhja == 3) {
+            string tekst;
+
+            cout << "Kerko: ";
+            getline(cin, tekst);
+
+            b.kerkoLibr(tekst);
+        }
+        else if (zgjedhja == 4) {
+            int id;
+            string emri;
+
+            cout << "ID: ";
+            cin >> id;
+            cin.ignore(1000, '\n');
+
+            cout << "Emri: ";
+            getline(cin, emri);
+
+            if (b.shtoAnetar(Anetari(id, emri))) {
+                cout << "Anetari u regjistrua." << endl;
+            } else {
+                cout << "Gabim: ID ekziston ose lista eshte plot." << endl;
+            }
+        }
+        else if (zgjedhja == 5) {
+            int id, isbn;
+
+            cout << "ID e anetarit: ";
+            cin >> id;
+
+            cout << "ISBN: ";
+            cin >> isbn;
+
+            if (b.huazoLibr(id, isbn)) {
+                cout << "Libri u huazua." << endl;
+            } else {
+                cout << "Nuk u huazua (kontrollo ID, ISBN, kopjet ose limitin)." << endl;
+            }
+        }
+        else if (zgjedhja == 6) {
+            int id, isbn;
+
+            cout << "ID e anetarit: ";
+            cin >> id;
+
+            cout << "ISBN: ";
+            cin >> isbn;
+
+            if (b.ktheLibr(id, isbn)) {
+                cout << "Libri u kthye." << endl;
+            } else {
+                cout << "Nuk u kthye (kontrollo ID dhe ISBN)." << endl;
+            }
+        }
+        else if (zgjedhja == 7) {
+            int id;
+
+            cout << "ID e anetarit: ";
+            cin >> id;
+
+            b.shfaqHuazimet(id);
+        }
+        else if (zgjedhja == 8) {
+            shfaqMatricen(b);
+            librIMeIHuazuar(b);
+            anetariMeAktiv(b);
+        }
+        else if (zgjedhja != 0) {
+            cout << "Zgjedhje e pavlefshme." << endl;
+        }
+
+    } while (zgjedhja != 0);
+
+    cout << "Mirupafshim!" << endl;
+
+    return 0;
 }
