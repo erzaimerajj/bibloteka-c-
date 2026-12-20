@@ -332,21 +332,6 @@ void shfaqMenune() {
     cout << "Zgjedhja: ";
 }
 
-// Shfaq menune kryesore
-void shfaqMenune() {
-    cout << "\n===== BIBLIOTEKA =====" << endl;
-    cout << "1. Shto liber" << endl;
-    cout << "2. Shfaq te gjithe librat" << endl;
-    cout << "3. Kerko liber (titull / autor)" << endl;
-    cout << "4. Regjistro anetar" << endl;
-    cout << "5. Huazo liber" << endl;
-    cout << "6. Kthe liber" << endl;
-    cout << "7. Shfaq librat e huazuar nga nje anetar" << endl;
-    cout << "8. Statistika" << endl;
-    cout << "0. Dil" << endl;
-    cout << "Zgjedhja: ";
-}
-
 // Funksioni main me do-while
 int main() {
     Biblioteka b;
